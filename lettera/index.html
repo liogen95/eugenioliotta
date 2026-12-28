@@ -1,0 +1,3188 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Posta Ordinaria — Tracciamento</title>
+    <meta
+      name="description"
+      content="Tracciamento stimato per posta ordinaria con data più probabile, termometro animato e link condivisibile."
+    />
+    <meta property="og:title" content="Posta Ordinaria — Tracciamento" />
+    <meta
+      property="og:description"
+      content="Calcola la data più probabile di arrivo e segui il termometro di consegna condividendo il link univoco."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, sans-serif;
+        --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+        --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+        --paper: #f6f5f0;
+        --surface: #ffffff;
+        --surface-soft: #faf9f5;
+        --ink: #132540;
+        --navy: #16325c;
+        --navy-hover: #1e4074;
+        --cobalt: #224d8c;
+        --gold: #eab308;
+        --gold-soft: #fde047;
+        --amber: #b45309;
+        --buca: #c83228;
+        --buca-dark: #a8241c;
+
+        --slate-400: #94a3b8;
+        --slate-500: #64748b;
+        --slate-600: #475569;
+        --slate-700: #334155;
+        --stone-100: #f5f5f4;
+        --stone-200: #e7e5e4;
+        --stone-300: #d6d3d1;
+        --emerald-50: #ecfdf5;
+        --emerald-200: #a7f3d0;
+        --emerald-700: #047857;
+        --emerald-800: #065f46;
+        --amber-50: #fffbeb;
+        --amber-300: #fcd34d;
+        --amber-600: #d97706;
+        --amber-800: #92400e;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        background-color: var(--paper);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--paper);
+        background-image:
+          radial-gradient(circle at 12% 8%, rgba(22, 50, 92, 0.04) 0%, transparent 38%),
+          radial-gradient(circle at 88% 12%, rgba(234, 179, 8, 0.07) 0%, transparent 36%);
+        line-height: 1.5;
+      }
+
+      h1, h2, h3, h4 {
+        font-family: var(--font-display);
+        margin: 0;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      button, input {
+        font-family: inherit;
+      }
+
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--navy);
+        outline-offset: 2px;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+      }
+
+      .mono {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Bordo busta aerea */
+      .airmail-stripe {
+        height: 6px;
+        width: 100%;
+        opacity: 0.9;
+        background-image: repeating-linear-gradient(
+          -45deg,
+          #16325c 0px,
+          #16325c 12px,
+          #f6f5f0 12px,
+          #f6f5f0 20px,
+          #c83228 20px,
+          #c83228 32px,
+          #f6f5f0 32px,
+          #f6f5f0 40px
+        );
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1024px;
+        margin: 0 auto;
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      @media (min-width: 640px) {
+        .container {
+          padding-left: 24px;
+          padding-right: 24px;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .container {
+          padding-left: 32px;
+          padding-right: 32px;
+        }
+      }
+
+      /* Header */
+      .site-header {
+        width: 100%;
+        border-bottom: 1px solid rgba(231, 229, 228, 0.85);
+        background: rgba(246, 245, 240, 0.88);
+        backdrop-filter: blur(8px);
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding-top: 16px;
+        padding-bottom: 16px;
+      }
+
+      .brand {
+        font-family: var(--font-display);
+        font-size: 1.125rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--navy);
+        text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: opacity 0.18s ease;
+      }
+
+      .brand:hover {
+        opacity: 0.78;
+      }
+
+      .header-link {
+        border: 0;
+        background: transparent;
+        padding: 4px 2px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--navy);
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        text-underline-offset: 4px;
+      }
+
+      .header-link:hover {
+        text-decoration: underline;
+      }
+
+      .header-meta {
+        font-size: 0.75rem;
+        color: var(--slate-500);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      /* Main */
+      main {
+        flex: 1;
+        padding-top: 32px;
+        padding-bottom: 48px;
+      }
+
+      @media (min-width: 640px) {
+        main {
+          padding-top: 40px;
+          padding-bottom: 56px;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        main {
+          padding-top: 48px;
+          padding-bottom: 64px;
+        }
+      }
+
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      @media (min-width: 640px) {
+        .stack {
+          gap: 32px;
+        }
+      }
+
+      /* Cards */
+      .card {
+        overflow: hidden;
+        border-radius: 24px;
+        border: 1px solid rgba(231, 229, 228, 0.92);
+        background: var(--surface);
+        box-shadow: 0 8px 34px rgba(22, 50, 92, 0.055);
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 46px;
+        padding: 10px 22px;
+        border-radius: 12px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+          background-color 0.18s ease,
+          border-color 0.18s ease,
+          box-shadow 0.18s ease;
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn-primary {
+        background: var(--navy);
+        color: #fff;
+        box-shadow: 0 4px 14px rgba(22, 50, 92, 0.2);
+      }
+
+      .btn-primary:hover {
+        background: var(--navy-hover);
+        transform: translateY(-1px);
+      }
+
+      .btn-hero {
+        min-height: 52px;
+        padding: 14px 28px;
+        border-radius: 16px;
+        font-size: 0.9375rem;
+        box-shadow: 0 6px 20px rgba(22, 50, 92, 0.22);
+      }
+
+      .btn-hero:hover .send-icon {
+        transform: translate(2px, -2px);
+      }
+
+      .send-icon {
+        transition: transform 0.2s ease;
+      }
+
+      .btn-secondary {
+        background: #fff;
+        color: var(--navy);
+        border-color: rgba(22, 50, 92, 0.22);
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--navy);
+        background: rgba(22, 50, 92, 0.04);
+      }
+
+      .btn-sm {
+        min-height: 40px;
+        padding: 8px 16px;
+        font-size: 0.75rem;
+        border-radius: 12px;
+      }
+
+      .btn-copied {
+        color: var(--emerald-800);
+        border-color: var(--emerald-200);
+        background: var(--emerald-50);
+      }
+
+      /* Inputs */
+      .field-label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--slate-600);
+      }
+
+      .input {
+        width: 100%;
+        min-height: 46px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--stone-300);
+        background: var(--surface-soft);
+        color: var(--ink);
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        font-variant-numeric: tabular-nums;
+        transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+      }
+
+      .input:focus {
+        border-color: var(--navy);
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(22, 50, 92, 0.12);
+        outline: none;
+      }
+
+      .input-sm {
+        min-height: 40px;
+        padding: 8px 12px;
+        font-size: 0.75rem;
+        background: #fff;
+      }
+
+      .error-msg {
+        margin-top: 8px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--buca);
+      }
+
+      /* Hero Composer */
+      .hero-grid {
+        display: grid;
+        gap: 32px;
+        padding: 24px;
+        align-items: stretch;
+      }
+
+      @media (min-width: 640px) {
+        .hero-grid {
+          padding: 40px;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .hero-grid {
+          grid-template-columns: 7fr 5fr;
+          gap: 48px;
+          padding: 48px;
+        }
+      }
+
+      .hero-copy {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .kicker {
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.015em;
+        color: var(--slate-500);
+      }
+
+      .hero-title {
+        margin-top: 12px;
+        max-width: 560px;
+        font-size: clamp(1.875rem, 3.6vw, 2.65rem);
+        line-height: 1.12;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        color: var(--navy);
+        text-wrap: balance;
+      }
+
+      .hero-lead {
+        margin-top: 16px;
+        max-width: 500px;
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        color: var(--slate-600);
+      }
+
+      .hero-cta-wrap {
+        margin-top: 32px;
+      }
+
+      .hero-cta-wrap .btn-hero {
+        width: 100%;
+      }
+
+      @media (min-width: 640px) {
+        .hero-cta-wrap .btn-hero {
+          width: auto;
+        }
+      }
+
+      .divider-row {
+        margin: 28px 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.75rem;
+        color: var(--slate-400);
+      }
+
+      .divider-row::before,
+      .divider-row::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--stone-200);
+      }
+
+      .date-form-row {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      @media (min-width: 640px) {
+        .date-form-row {
+          flex-direction: row;
+          align-items: flex-end;
+        }
+      }
+
+      .date-form-field {
+        flex: 1;
+      }
+
+      .hero-art {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: 18px;
+        background: var(--paper);
+        padding: 32px;
+      }
+
+      .hero-art-svg {
+        width: 100%;
+        max-width: 230px;
+        height: auto;
+      }
+
+      .hero-art-caption {
+        margin-top: 16px;
+        max-width: 230px;
+        text-align: center;
+        font-size: 0.75rem;
+        line-height: 1.55;
+        color: var(--slate-500);
+      }
+
+      /* Compact optional dispatch bar */
+      .compact-bar {
+        border-radius: 16px;
+        border: 1px solid rgba(231, 229, 228, 0.92);
+        background: rgba(255, 255, 255, 0.78);
+        backdrop-filter: blur(6px);
+        overflow: hidden;
+      }
+
+      .compact-toggle {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 18px;
+        border: 0;
+        background: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--slate-600);
+        cursor: pointer;
+        text-align: left;
+        transition: color 0.16s ease;
+      }
+
+      .compact-toggle:hover {
+        color: var(--navy);
+      }
+
+      .compact-toggle-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+
+      .compact-toggle-right {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.6875rem;
+        color: var(--slate-500);
+        flex-shrink: 0;
+      }
+
+      .compact-opt-label {
+        display: none;
+      }
+
+      @media (min-width: 640px) {
+        .compact-opt-label {
+          display: inline;
+        }
+      }
+
+      .compact-panel {
+        border-top: 1px solid rgba(231, 229, 228, 0.85);
+        padding: 16px 18px;
+      }
+
+      .compact-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      @media (min-width: 640px) {
+        .compact-controls {
+          flex-direction: row;
+          align-items: flex-end;
+        }
+      }
+
+      .compact-form {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      @media (min-width: 640px) {
+        .compact-form {
+          flex-direction: row;
+          align-items: flex-end;
+        }
+      }
+
+      /* Dispatch Animation Stage */
+      .anim-stage-wrap {
+        max-width: 672px;
+        margin: 0 auto;
+      }
+
+      .anim-stage {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border-radius: 24px;
+        border: 1px solid rgba(231, 229, 228, 0.92);
+        background: #fff;
+        padding: 48px 24px;
+        box-shadow: 0 8px 30px rgba(22, 50, 92, 0.05);
+      }
+
+      @media (min-width: 640px) {
+        .anim-stage {
+          padding: 64px 24px;
+        }
+      }
+
+      .anim-scene {
+        position: relative;
+        width: 100%;
+        max-width: 340px;
+        height: 240px;
+      }
+
+      .anim-envelope {
+        position: absolute;
+        top: 16px;
+        left: 50%;
+        z-index: 20;
+        width: 112px;
+        margin-left: -56px;
+        pointer-events: none;
+        filter: drop-shadow(0 6px 10px rgba(22, 50, 92, 0.14));
+      }
+
+      .anim-postbox {
+        position: absolute;
+        bottom: 8px;
+        left: 50%;
+        z-index: 10;
+        width: 160px;
+        margin-left: -80px;
+      }
+
+      .ink-ring {
+        position: absolute;
+        top: 18px;
+        right: 16px;
+        z-index: 30;
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        border: 2px solid rgba(22, 50, 92, 0.4);
+        pointer-events: none;
+      }
+
+      .stamp-badge {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 30;
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        border: 3px solid var(--navy);
+        background: rgba(246, 245, 240, 0.96);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 8px rgba(22, 50, 92, 0.12);
+        pointer-events: none;
+      }
+
+      .stamp-inner {
+        width: 82px;
+        height: 82px;
+        border-radius: 50%;
+        border: 1px dashed rgba(22, 50, 92, 0.7);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 4px;
+      }
+
+      .stamp-top {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: var(--navy);
+        text-transform: uppercase;
+      }
+
+      .stamp-date {
+        margin-top: 2px;
+        font-family: var(--font-display);
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--buca);
+      }
+
+      .stamp-bottom {
+        font-family: var(--font-mono);
+        font-size: 8px;
+        letter-spacing: 0.06em;
+        color: rgba(22, 50, 92, 0.75);
+      }
+
+      .anim-title {
+        margin-top: 16px;
+        font-family: var(--font-display);
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--navy);
+      }
+
+      .anim-subtitle {
+        margin-top: 4px;
+        font-size: 0.875rem;
+        color: var(--slate-600);
+        text-align: center;
+      }
+
+      /* Forecast Summary */
+      .forecast-body {
+        padding: 24px;
+      }
+
+      @media (min-width: 640px) {
+        .forecast-body {
+          padding: 32px;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .forecast-body {
+          padding: 40px;
+        }
+      }
+
+      .forecast-grid {
+        display: grid;
+        gap: 32px;
+      }
+
+      @media (min-width: 1024px) {
+        .forecast-grid {
+          grid-template-columns: 7fr 5fr;
+          gap: 40px;
+          align-items: start;
+        }
+      }
+
+      .forecast-date {
+        margin-top: 10px;
+        font-size: clamp(1.875rem, 3.6vw, 2.6rem);
+        line-height: 1.1;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        color: var(--navy);
+        text-wrap: balance;
+      }
+
+      .forecast-date.is-passed {
+        color: var(--slate-500);
+      }
+
+      .forecast-desc {
+        margin-top: 10px;
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        color: var(--slate-600);
+      }
+
+      .forecast-desc strong {
+        color: var(--navy);
+        font-weight: 600;
+      }
+
+      .strike {
+        text-decoration: line-through;
+        text-decoration-color: #cbd5e1;
+        color: var(--slate-500);
+        font-weight: 500;
+      }
+
+      .window-box {
+        margin-top: 24px;
+        border-radius: 16px;
+        background: var(--paper);
+        padding: 16px;
+      }
+
+      @media (min-width: 640px) {
+        .window-box {
+          padding: 20px;
+        }
+      }
+
+      .window-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .window-title {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--navy);
+      }
+
+      .window-range {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--slate-600);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .window-track {
+        position: relative;
+        margin-top: 16px;
+        height: 12px;
+        width: 100%;
+        border-radius: 999px;
+        background: rgba(231, 229, 228, 0.92);
+        overflow: hidden;
+      }
+
+      .window-band {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 33.33%;
+        width: 33.33%;
+        background: rgba(234, 179, 8, 0.42);
+        transition: background-color 0.4s ease;
+      }
+
+      .window-band.is-passed {
+        background: rgba(148, 163, 184, 0.35);
+      }
+
+      .window-fill {
+        position: absolute;
+        inset: 0;
+        transform-origin: left center;
+        border-radius: 999px;
+        background: var(--navy);
+        transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .window-tick {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+      }
+
+      .window-tick-j4 {
+        left: 33.33%;
+        background: var(--amber);
+      }
+
+      .window-tick-j4.is-passed {
+        background: var(--slate-400);
+      }
+
+      .window-tick-j8 {
+        left: 66.66%;
+        background: rgba(168, 162, 158, 0.85);
+      }
+
+      .window-axis {
+        margin-top: 10px;
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--slate-500);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .window-axis .desktop-only {
+        display: none;
+      }
+
+      @media (min-width: 640px) {
+        .window-axis .desktop-only {
+          display: inline;
+        }
+      }
+
+      .window-note {
+        margin-top: 12px;
+        font-size: 0.75rem;
+        line-height: 1.55;
+        color: var(--slate-500);
+      }
+
+      .actions-row {
+        margin-top: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      /* Share Card */
+      .share-panel {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 20px;
+        border-radius: 18px;
+        border: 1px solid rgba(231, 229, 228, 0.85);
+        background: var(--surface-soft);
+        padding: 20px;
+      }
+
+      .share-title {
+        font-family: var(--font-display);
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--navy);
+      }
+
+      .share-desc {
+        margin-top: 4px;
+        font-size: 0.75rem;
+        line-height: 1.55;
+        color: var(--slate-600);
+      }
+
+      .share-input-row {
+        margin-top: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .share-input-row input {
+        flex: 1;
+        min-width: 0;
+        min-height: 42px;
+      }
+
+      .share-input-row .btn {
+        min-height: 42px;
+        padding: 8px 14px;
+        font-size: 0.75rem;
+        flex-shrink: 0;
+      }
+
+      .meta-grid {
+        margin: 0;
+        padding-top: 16px;
+        border-top: 1px solid rgba(231, 229, 228, 0.9);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px 16px;
+        font-size: 0.75rem;
+      }
+
+      .meta-grid dt {
+        color: var(--slate-500);
+      }
+
+      .meta-grid dd {
+        margin: 2px 0 0;
+        font-weight: 500;
+        color: var(--ink);
+      }
+
+      .meta-grid dd.big {
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--navy);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Tracking Thermometer */
+      .tracking-card {
+        scroll-margin-top: 24px;
+        padding: 24px;
+      }
+
+      @media (min-width: 640px) {
+        .tracking-card {
+          padding: 32px;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .tracking-card {
+          padding: 40px;
+        }
+      }
+
+      .tracking-head {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      @media (min-width: 640px) {
+        .tracking-head {
+          flex-direction: row;
+          align-items: flex-end;
+          justify-content: space-between;
+        }
+      }
+
+      .tracking-title {
+        margin-top: 4px;
+        font-size: clamp(1.5rem, 2.5vw, 1.875rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--navy);
+      }
+
+      .tracking-pct-wrap {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tracking-pct {
+        font-size: 1.875rem;
+        font-weight: 600;
+        color: var(--navy);
+        line-height: 1;
+      }
+
+      .tracking-pct-sub {
+        font-size: 0.75rem;
+        color: var(--slate-500);
+      }
+
+      /* Horizontal thermometer */
+      .thermo-box {
+        margin-top: 32px;
+        border-radius: 18px;
+        background: var(--paper);
+        padding: 38px 20px 20px;
+      }
+
+      @media (min-width: 640px) {
+        .thermo-box {
+          padding: 40px 28px 22px;
+        }
+      }
+
+      .thermo-h-wrap {
+        position: relative;
+        height: 20px;
+        width: 100%;
+      }
+
+      .thermo-marker {
+        position: absolute;
+        top: -28px;
+        z-index: 20;
+        transform: translateX(-50%);
+        transition: left 1s cubic-bezier(0.16, 1, 0.3, 1);
+        pointer-events: none;
+      }
+
+      .thermo-marker-bubble {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        background: var(--navy);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 10px rgba(22, 50, 92, 0.25);
+      }
+
+      .thermo-tube {
+        position: relative;
+        height: 20px;
+        width: 100%;
+        border-radius: 999px;
+        background: rgba(231, 229, 228, 0.96);
+        box-shadow: inset 0 1px 3px rgba(19, 37, 64, 0.12);
+        overflow: hidden;
+      }
+
+      .thermo-target-zone {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 28.33%;
+        width: 10%;
+        background: rgba(234, 179, 8, 0.32);
+      }
+
+      .thermo-fill-h {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transform-origin: left center;
+        border-radius: 999px;
+        overflow: hidden;
+        transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .thermo-sheen-h {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 34%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+      }
+
+      .thermo-tick {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: rgba(255, 255, 255, 0.78);
+      }
+
+      .thermo-tick.highlight {
+        background: var(--amber);
+      }
+
+      .thermo-labels-desktop {
+        display: none;
+        position: relative;
+        margin-top: 12px;
+        height: 38px;
+      }
+
+      @media (min-width: 640px) {
+        .thermo-labels-desktop {
+          display: block;
+        }
+      }
+
+      .thermo-label {
+        position: absolute;
+        top: 0;
+        white-space: nowrap;
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .thermo-label-name {
+        font-size: 11px;
+        color: var(--slate-500);
+      }
+
+      .thermo-label-name.is-highlight {
+        color: var(--navy);
+        font-weight: 600;
+      }
+
+      .thermo-label-name.is-dimmed {
+        color: var(--slate-400);
+      }
+
+      .thermo-label-date {
+        margin-top: 2px;
+        font-size: 10px;
+        color: var(--slate-400);
+      }
+
+      .thermo-label-date.is-highlight {
+        color: var(--amber);
+        font-weight: 500;
+      }
+
+      .thermo-labels-mobile {
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        color: var(--slate-500);
+      }
+
+      @media (min-width: 640px) {
+        .thermo-labels-mobile {
+          display: none;
+        }
+      }
+
+      .thermo-legend {
+        margin-top: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.75rem;
+        color: var(--slate-500);
+      }
+
+      /* Vertical thermometer + Timeline */
+      .timeline-wrap {
+        position: relative;
+        margin-top: 32px;
+        padding-left: 44px;
+      }
+
+      @media (min-width: 640px) {
+        .timeline-wrap {
+          padding-left: 56px;
+        }
+      }
+
+      .thermo-tube-v {
+        position: absolute;
+        top: 20px;
+        bottom: 20px;
+        left: 14px;
+        width: 10px;
+        border-radius: 999px;
+        background: var(--stone-200);
+        overflow: hidden;
+      }
+
+      @media (min-width: 640px) {
+        .thermo-tube-v {
+          left: 16px;
+        }
+      }
+
+      .thermo-fill-v {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transform-origin: center top;
+        border-radius: 999px;
+        overflow: hidden;
+        transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .thermo-sheen-v {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 34%;
+        background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+      }
+
+      .timeline-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .timeline-item {
+        position: relative;
+      }
+
+      /* Nodi centrati esattamente al pixel sulla colonna verticale:
+         Mobile: centro tubo = 14 + 5 = 19px; inizio li = 44px -> delta = -25px
+         Desktop: centro tubo = 16 + 5 = 21px; inizio li = 56px -> delta = -35px */
+      .step-marker {
+        position: absolute;
+        top: 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.4s ease;
+      }
+
+      .step-marker.size-lg {
+        width: 40px;
+        height: 40px;
+        left: -45px;
+      }
+
+      .step-marker.size-md {
+        width: 32px;
+        height: 32px;
+        left: -41px;
+      }
+
+      .step-marker.size-sm {
+        width: 28px;
+        height: 28px;
+        left: -39px;
+      }
+
+      @media (min-width: 640px) {
+        .step-marker.size-lg {
+          left: -55px;
+        }
+        .step-marker.size-md {
+          left: -51px;
+        }
+        .step-marker.size-sm {
+          left: -49px;
+        }
+      }
+
+      .step-marker.is-probable {
+        background: var(--gold);
+        color: var(--navy);
+        box-shadow: 0 0 0 4px rgba(234, 179, 8, 0.32), 0 4px 12px rgba(22, 50, 92, 0.22);
+      }
+
+      .step-marker.is-active {
+        background: var(--navy);
+        color: #fff;
+        box-shadow: 0 0 0 4px rgba(22, 50, 92, 0.14);
+      }
+
+      .step-marker.is-warning {
+        background: var(--amber-600);
+        color: #fff;
+        box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.2);
+      }
+
+      .step-marker.is-completed {
+        background: var(--emerald-700);
+        color: #fff;
+        box-shadow: 0 0 0 4px rgba(4, 120, 87, 0.16);
+      }
+
+      .step-marker.is-gray {
+        background: var(--stone-300);
+        color: #57534e;
+        box-shadow: 0 0 0 4px #fff;
+      }
+
+      .step-card {
+        border-radius: 16px;
+        padding: 16px;
+        border: 1px solid rgba(231, 229, 228, 0.92);
+        background: rgba(245, 245, 244, 0.78);
+        color: var(--slate-500);
+        transition: all 0.4s ease;
+      }
+
+      @media (min-width: 640px) {
+        .step-card {
+          padding: 20px;
+        }
+      }
+
+      .step-card.is-probable {
+        border: 2px solid var(--gold);
+        background: var(--navy);
+        color: #fff;
+        padding: 20px;
+        box-shadow: 0 12px 32px rgba(22, 50, 92, 0.22);
+      }
+
+      @media (min-width: 640px) {
+        .step-card.is-probable {
+          padding: 24px;
+        }
+      }
+
+      .step-card.is-active {
+        border-color: rgba(22, 50, 92, 0.25);
+        background: #f2f6fc;
+        color: var(--ink);
+      }
+
+      .step-card.is-warning {
+        border-color: var(--amber-300);
+        background: rgba(255, 251, 235, 0.8);
+        color: var(--ink);
+      }
+
+      .step-card.is-completed {
+        border-color: var(--emerald-200);
+        background: rgba(236, 253, 245, 0.65);
+        color: var(--ink);
+      }
+
+      .step-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 4px 16px;
+      }
+
+      .step-title {
+        font-family: var(--font-display);
+        font-size: 0.95rem;
+        line-height: 1.3;
+        font-weight: 600;
+        color: var(--slate-600);
+      }
+
+      .step-card.is-probable .step-title {
+        font-size: 1.15rem;
+        color: #fff;
+      }
+
+      @media (min-width: 640px) {
+        .step-card.is-probable .step-title {
+          font-size: 1.25rem;
+        }
+      }
+
+      .step-card.is-active .step-title,
+      .step-card.is-warning .step-title,
+      .step-card.is-completed .step-title {
+        font-size: 1rem;
+        color: var(--navy);
+      }
+
+      .step-status {
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
+        color: var(--slate-400);
+      }
+
+      .step-card.is-probable .step-status {
+        color: var(--gold-soft);
+      }
+
+      .step-card.is-active .step-status {
+        color: var(--navy);
+      }
+
+      .step-card.is-warning .step-status {
+        color: var(--amber-800);
+      }
+
+      .step-card.is-completed .step-status {
+        color: var(--emerald-800);
+      }
+
+      .step-time {
+        margin-top: 4px;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--slate-400);
+      }
+
+      .step-card.is-probable .step-time {
+        color: rgba(255, 255, 255, 0.86);
+      }
+
+      .step-card.is-active .step-time,
+      .step-card.is-warning .step-time,
+      .step-card.is-completed .step-time {
+        color: var(--slate-600);
+      }
+
+      .step-countdown {
+        font-weight: 600;
+        color: var(--gold-soft);
+      }
+
+      .step-desc {
+        margin-top: 8px;
+        font-size: 0.875rem;
+        line-height: 1.55;
+        color: var(--slate-500);
+      }
+
+      .step-card.is-probable .step-desc {
+        color: rgba(255, 255, 255, 0.92);
+      }
+
+      .step-card.is-active .step-desc,
+      .step-card.is-warning .step-desc,
+      .step-card.is-completed .step-desc {
+        color: var(--slate-600);
+      }
+
+      .step-model-note {
+        margin-top: 10px;
+        font-size: 0.75rem;
+        line-height: 1.5;
+        color: var(--slate-400);
+      }
+
+      .step-card.is-probable .step-model-note {
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+        color: rgba(255, 255, 255, 0.78);
+      }
+
+      .step-card.is-active .step-model-note,
+      .step-card.is-warning .step-model-note,
+      .step-card.is-completed .step-model-note {
+        color: var(--slate-500);
+      }
+
+      /* Footer */
+      .site-footer {
+        margin-top: auto;
+        border-top: 1px solid rgba(231, 229, 228, 0.75);
+        background: rgba(246, 245, 240, 0.6);
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-top: 24px;
+        padding-bottom: 24px;
+        font-size: 0.75rem;
+        color: var(--slate-500);
+      }
+
+      @media (min-width: 640px) {
+        .footer-inner {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .footer-link {
+        align-self: flex-start;
+        border: 0;
+        background: transparent;
+        padding: 0;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--navy);
+        text-decoration: underline;
+        text-decoration-color: rgba(22, 50, 92, 0.3);
+        text-underline-offset: 4px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: text-decoration-color 0.16s ease;
+      }
+
+      .footer-link:hover {
+        text-decoration-color: var(--navy);
+      }
+
+      /* Modal Crediti e approfondimenti */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(19, 37, 64, 0.46);
+        backdrop-filter: blur(2px);
+      }
+
+      .modal-dialog {
+        position: relative;
+        width: 100%;
+        max-width: 520px;
+        max-height: 90vh;
+        overflow-y: auto;
+        border-radius: 24px;
+        border: 1px solid var(--stone-200);
+        background: #fff;
+        box-shadow: 0 24px 64px rgba(19, 37, 64, 0.24);
+      }
+
+      .modal-body {
+        padding: 24px;
+      }
+
+      @media (min-width: 640px) {
+        .modal-body {
+          padding: 32px;
+        }
+      }
+
+      .modal-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .modal-title {
+        margin-top: 4px;
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--navy);
+      }
+
+      .modal-close {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 1px solid var(--stone-200);
+        background: #fff;
+        color: var(--slate-500);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      }
+
+      .modal-close:hover {
+        background: var(--stone-100);
+        border-color: var(--stone-300);
+        color: var(--navy);
+      }
+
+      .modal-content {
+        margin-top: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        color: var(--slate-600);
+      }
+
+      .modal-section + .modal-section {
+        padding-top: 20px;
+        border-top: 1px solid rgba(231, 229, 228, 0.85);
+      }
+
+      .modal-section h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--navy);
+      }
+
+      .modal-section p {
+        margin-top: 6px;
+      }
+
+      .modal-list {
+        margin: 10px 0 0;
+        padding-left: 18px;
+        font-size: 0.8125rem;
+      }
+
+      .modal-list li {
+        margin-bottom: 6px;
+      }
+
+      .modal-list li::marker {
+        color: var(--gold);
+      }
+
+      .modal-list strong {
+        color: var(--ink);
+      }
+
+      .modal-code {
+        display: inline-block;
+        padding: 1px 6px;
+        border-radius: 5px;
+        background: var(--stone-100);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--navy);
+      }
+
+      .modal-credit-line {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--navy);
+      }
+
+      .modal-footer {
+        margin-top: 28px;
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      /* Animazioni */
+      @keyframes envelopeDrop {
+        0% { opacity: 0; transform: translate(-110px, -68px) rotate(-18deg) scale(0.92); }
+        20% { opacity: 1; transform: translate(-42px, -54px) rotate(-8deg) scale(1); }
+        52% { opacity: 1; transform: translate(0px, -18px) rotate(0deg) scale(0.98); }
+        72% { opacity: 1; transform: translate(0px, 18px) rotate(0deg) scale(0.9); }
+        84% { opacity: 0.4; transform: translate(0px, 42px) rotate(0deg) scale(0.84); }
+        100% { opacity: 0; transform: translate(0px, 56px) rotate(0deg) scale(0.8); }
+      }
+
+      @keyframes postboxRecoil {
+        0%, 58% { transform: translateY(0) scale(1); }
+        68% { transform: translateY(4px) scale(1.015, 0.985); }
+        82% { transform: translateY(-2px) scale(0.995, 1.008); }
+        100% { transform: translateY(0) scale(1); }
+      }
+
+      @keyframes slotFlap {
+        0%, 48% { transform: scaleY(1); }
+        58% { transform: scaleY(1.9); }
+        78% { transform: scaleY(0.85); }
+        100% { transform: scaleY(1); }
+      }
+
+      @keyframes stampSlam {
+        0%, 70% { opacity: 0; transform: scale(1.9) rotate(-22deg); }
+        84% { opacity: 0.96; transform: scale(0.96) rotate(-10deg); }
+        92% { opacity: 0.92; transform: scale(1.02) rotate(-11deg); }
+        100% { opacity: 0.94; transform: scale(1) rotate(-11deg); }
+      }
+
+      @keyframes inkRing {
+        0%, 72% { opacity: 0; transform: scale(0.7); }
+        82% { opacity: 0.45; transform: scale(1.1); }
+        100% { opacity: 0; transform: scale(1.45); }
+      }
+
+      @keyframes revealUp {
+        0% { opacity: 0; transform: translateY(18px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes scaleInSoft {
+        0% { opacity: 0; transform: scale(0.97) translateY(8px); }
+        100% { opacity: 1; transform: scale(1) translateY(0); }
+      }
+
+      @keyframes markerFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-3px); }
+      }
+
+      @keyframes thermoSheen {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(300%); }
+      }
+
+      @keyframes thermoSheenY {
+        0% { transform: translateY(-100%); }
+        100% { transform: translateY(300%); }
+      }
+
+      @keyframes highlightBreathe {
+        0%, 100% { opacity: 0.45; }
+        50% { opacity: 0.92; }
+      }
+
+      .anim-envelope-drop { animation: envelopeDrop 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+      .anim-postbox-recoil { animation: postboxRecoil 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; transform-origin: center bottom; }
+      .anim-slot-flap { animation: slotFlap 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; transform-origin: center center; }
+      .anim-stamp-slam { animation: stampSlam 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+      .anim-ink-ring { animation: inkRing 1.45s ease-out forwards; }
+      .anim-reveal-1 { animation: revealUp 0.52s cubic-bezier(0.16, 1, 0.3, 1) both; }
+      .anim-reveal-2 { animation: revealUp 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both; }
+      .anim-reveal-3 { animation: revealUp 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both; }
+      .anim-reveal-4 { animation: scaleInSoft 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both; }
+      .anim-modal-in { animation: scaleInSoft 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+      .anim-marker-float { animation: markerFloat 2.6s ease-in-out infinite; }
+      .anim-thermo-sheen { animation: thermoSheen 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      .anim-thermo-sheen-y { animation: thermoSheenY 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      .anim-highlight-breathe { animation: highlightBreathe 2.8s ease-in-out infinite; }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .anim-envelope-drop,
+        .anim-postbox-recoil,
+        .anim-slot-flap,
+        .anim-stamp-slam,
+        .anim-ink-ring,
+        .anim-reveal-1,
+        .anim-reveal-2,
+        .anim-reveal-3,
+        .anim-reveal-4,
+        .anim-modal-in,
+        .anim-marker-float,
+        .anim-thermo-sheen,
+        .anim-thermo-sheen-y,
+        .anim-highlight-breathe {
+          animation: none !important;
+        }
+        .thermo-fill-h,
+        .thermo-fill-v,
+        .thermo-marker,
+        .window-fill {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a id="brandLink" href="./" class="brand">Posta Ordinaria</a>
+        <button id="headerJumpBtn" type="button" class="header-link hidden">
+          Vai al tracciamento
+        </button>
+        <span id="headerMeta" class="header-meta">Tracciamento</span>
+      </div>
+    </header>
+
+    <main>
+      <div class="container">
+        <!-- Schermata Animazione Imbucamento -->
+        <div id="animationView" class="anim-stage-wrap hidden">
+          <div class="anim-stage" role="status" aria-live="polite">
+            <div class="anim-scene">
+              <div id="animEnvelope" class="anim-envelope">
+                <svg viewBox="0 0 120 78" aria-hidden="true">
+                  <rect x="2" y="2" width="116" height="74" rx="6" fill="#FAF9F4" stroke="#16325C" stroke-width="2.5"></rect>
+                  <path d="M4 6 L60 44 L116 6" fill="#EFECE2" stroke="#16325C" stroke-width="2" stroke-linejoin="round"></path>
+                  <rect x="90" y="12" width="18" height="22" rx="2" fill="#C83228" stroke="#FAF9F4" stroke-width="1.5" stroke-dasharray="3 2"></rect>
+                  <line x1="16" y1="52" x2="62" y2="52" stroke="#16325C" stroke-opacity="0.4" stroke-width="2.5" stroke-linecap="round"></line>
+                  <line x1="16" y1="61" x2="48" y2="61" stroke="#16325C" stroke-opacity="0.28" stroke-width="2.5" stroke-linecap="round"></line>
+                </svg>
+              </div>
+
+              <div id="animPostbox" class="anim-postbox">
+                <svg viewBox="0 0 180 150" aria-hidden="true">
+                  <ellipse cx="90" cy="142" rx="62" ry="6" fill="#16325C" fill-opacity="0.09"></ellipse>
+                  <rect x="28" y="26" width="124" height="114" rx="14" fill="#C83228"></rect>
+                  <path d="M18 32 Q90 6 162 32 L156 44 L24 44 Z" fill="#A8241C"></path>
+                  <rect x="38" y="48" width="8" height="82" rx="4" fill="#FFFFFF" fill-opacity="0.14"></rect>
+                  <rect x="54" y="84" width="72" height="26" rx="4" fill="#EAB308"></rect>
+                  <text x="90" y="102" text-anchor="middle" fill="#16325C" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="700" font-size="13" letter-spacing="1.5">POSTA</text>
+                  <rect x="48" y="56" width="84" height="12" rx="4" fill="#5A120E"></rect>
+                  <rect id="animSlotFlap" x="48" y="56" width="84" height="7" rx="3" fill="#8D1E17"></rect>
+                </svg>
+              </div>
+
+              <div id="animInkRing" class="ink-ring"></div>
+
+              <div id="animStamp" class="stamp-badge">
+                <div class="stamp-inner">
+                  <span class="stamp-top">Accettata</span>
+                  <span id="animStampDate" class="stamp-date">—</span>
+                  <span class="stamp-bottom">POSTA</span>
+                </div>
+              </div>
+            </div>
+            <p class="anim-title">Lettera imbucata</p>
+            <p class="anim-subtitle">Calcolo della data più probabile e del link di tracciamento…</p>
+          </div>
+        </div>
+
+        <!-- Vista Hero: Imbuca la lettera (visibile SOLO se nell'URL non c'è ?t=) -->
+        <section id="heroComposer" class="card" aria-labelledby="dispatch-heading">
+          <div class="airmail-stripe" aria-hidden="true"></div>
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <p class="kicker">Posta Ordinaria · Tracciamento stimato</p>
+              <h1 id="dispatch-heading" class="hero-title">
+                Imbuca la lettera e crea il link di tracciamento
+              </h1>
+              <p class="hero-lead">
+                Segnala quando la lettera entra in cassetta per scoprire subito la
+                data più probabile di arrivo, la finestra stimata e condividere un
+                collegamento sempre aggiornato.
+              </p>
+
+              <div class="hero-cta-wrap">
+                <button id="btnHeroNow" type="button" class="btn btn-primary btn-hero">
+                  <svg class="send-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m22 2-7 20-4-9-9-4Z"></path>
+                    <path d="M22 2 11 13"></path>
+                  </svg>
+                  <span>Segnala come imbucata ora</span>
+                </button>
+              </div>
+
+              <div class="divider-row"><span>oppure scegli un giorno preciso</span></div>
+
+              <form id="heroDateForm" class="date-form-row" novalidate>
+                <div class="date-form-field">
+                  <label for="heroDatetime" class="field-label">Data e ora di imbucamento</label>
+                  <input id="heroDatetime" type="datetime-local" class="input" />
+                </div>
+                <button type="submit" class="btn btn-secondary">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <span>Usa questa data</span>
+                </button>
+              </form>
+              <p id="heroError" class="error-msg hidden"></p>
+            </div>
+
+            <div class="hero-art">
+              <svg class="hero-art-svg" viewBox="0 0 220 200" aria-hidden="true">
+                <g transform="translate(52, 10) rotate(-8)">
+                  <g class="anim-marker-float">
+                    <rect x="0" y="0" width="112" height="70" rx="6" fill="#FFFFFF" stroke="#16325C" stroke-width="2.2"></rect>
+                    <path d="M2 4 L56 40 L110 4" fill="#F1EFE6" stroke="#16325C" stroke-width="1.8" stroke-linejoin="round"></path>
+                    <rect x="84" y="11" width="16" height="20" rx="2" fill="#EAB308" stroke="#16325C" stroke-width="1.2" stroke-dasharray="2.5 1.8"></rect>
+                    <line x1="14" y1="47" x2="58" y2="47" stroke="#16325C" stroke-opacity="0.3" stroke-width="2.5" stroke-linecap="round"></line>
+                    <line x1="14" y1="56" x2="42" y2="56" stroke="#16325C" stroke-opacity="0.2" stroke-width="2.5" stroke-linecap="round"></line>
+                  </g>
+                </g>
+                <ellipse cx="110" cy="189" rx="68" ry="6" fill="#16325C" fill-opacity="0.09"></ellipse>
+                <rect x="44" y="94" width="132" height="94" rx="14" fill="#C83228"></rect>
+                <path d="M34 99 Q110 74 186 99 L180 110 L40 110 Z" fill="#A8241C"></path>
+                <rect x="56" y="114" width="7" height="62" rx="3.5" fill="#FFFFFF" fill-opacity="0.16"></rect>
+                <rect x="68" y="122" width="84" height="10" rx="3.5" fill="#5A120E"></rect>
+                <rect x="74" y="144" width="72" height="24" rx="4" fill="#EAB308"></rect>
+                <text x="110" y="161" text-anchor="middle" fill="#16325C" font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="700" font-size="12" letter-spacing="1.6">POSTA</text>
+              </svg>
+              <p class="hero-art-caption">
+                Calcola la data più probabile in un attimo e condividi il percorso con chi sta aspettando la lettera.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Vista Tracciamento (visibile quando nell'URL c'è ?t= o dopo aver imbucato) -->
+        <div id="trackingView" class="stack hidden">
+          <!-- Pannello compatto e opzionale per cambiare data / imbucare un'altra lettera -->
+          <div class="compact-bar">
+            <button id="compactToggle" type="button" class="compact-toggle" aria-expanded="false">
+              <span class="compact-toggle-left">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+                <span>Imbuca una nuova lettera o modifica data</span>
+              </span>
+              <span class="compact-toggle-right">
+                <span class="compact-opt-label">Opzionale</span>
+                <svg id="compactChevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </span>
+            </button>
+
+            <div id="compactPanel" class="compact-panel hidden anim-reveal-1">
+              <div class="compact-controls">
+                <form id="compactDateForm" class="compact-form" novalidate>
+                  <div class="date-form-field">
+                    <label for="compactDatetime" class="field-label">Data e ora di imbucamento</label>
+                    <input id="compactDatetime" type="datetime-local" class="input input-sm" />
+                  </div>
+                  <button type="submit" class="btn btn-secondary btn-sm">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span>Usa data</span>
+                  </button>
+                </form>
+
+                <button id="btnCompactNow" type="button" class="btn btn-primary btn-sm">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m22 2-7 20-4-9-9-4Z"></path>
+                    <path d="M22 2 11 13"></path>
+                  </svg>
+                  <span>Imbuca ora</span>
+                </button>
+              </div>
+              <p id="compactError" class="error-msg hidden"></p>
+            </div>
+          </div>
+
+          <!-- Previsione immediata -->
+          <section class="card" aria-labelledby="forecast-heading">
+            <div class="airmail-stripe" aria-hidden="true"></div>
+            <div class="forecast-body">
+              <div class="forecast-grid">
+                <div>
+                  <div id="forecastReveal1">
+                    <p id="forecastKicker" class="kicker">—</p>
+                    <h1 id="forecast-heading" class="forecast-date">—</h1>
+                    <p id="forecastDesc" class="forecast-desc">—</p>
+                  </div>
+
+                  <div id="forecastReveal2" class="window-box">
+                    <div class="window-head">
+                      <span class="window-title">Finestra di date probabili</span>
+                      <span id="windowRangeText" class="window-range">—</span>
+                    </div>
+                    <div class="window-track">
+                      <div id="windowBand" class="window-band"></div>
+                      <div id="windowFill" class="window-fill" style="transform: scaleX(0.02)"></div>
+                      <div id="windowTickJ4" class="window-tick window-tick-j4" aria-hidden="true"></div>
+                      <div class="window-tick window-tick-j8" aria-hidden="true"></div>
+                    </div>
+                    <div class="window-axis">
+                      <span id="axisDispatch">—</span>
+                      <span id="axisProbable">—</span>
+                      <span id="axisWindowEnd">—</span>
+                      <span id="axisTolerance" class="desktop-only">—</span>
+                    </div>
+                    <p id="windowNote" class="window-note">—</p>
+                  </div>
+
+                  <div id="forecastReveal3" class="actions-row">
+                    <button id="btnFollowTracking" type="button" class="btn btn-primary">
+                      <span>Segui il tracciamento</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 5v14"></path>
+                        <path d="m19 12-7 7-7-7"></path>
+                      </svg>
+                    </button>
+                    <button id="btnShareMain" type="button" class="btn btn-secondary">
+                      <span id="shareMainIcon"></span>
+                      <span id="shareMainLabel">Copia link</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="forecastReveal4" class="share-panel">
+                  <div>
+                    <p class="share-title">Link di tracciamento</p>
+                    <p class="share-desc">
+                      Invia questo indirizzo al destinatario: aprendo il link vedrà
+                      subito lo stato aggiornato al giorno di oggi.
+                    </p>
+                    <div class="share-input-row">
+                      <input id="shareUrlInput" type="text" readonly class="input input-sm" aria-label="Link di tracciamento condivisibile" />
+                      <button id="btnCopyInline" type="button" class="btn btn-primary">
+                        <span id="copyInlineIcon"></span>
+                        <span id="copyInlineLabel">Copia</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <dl class="meta-grid">
+                    <div>
+                      <dt>Data imbucamento</dt>
+                      <dd id="metaDispatch" class="mono">—</dd>
+                    </div>
+                    <div>
+                      <dt>Avanzamento stimato</dt>
+                      <dd id="metaProgress" class="big">0%</dd>
+                    </div>
+                    <div>
+                      <dt>Giorni lavorativi</dt>
+                      <dd id="metaElapsed" class="mono">—</dd>
+                    </div>
+                    <div>
+                      <dt>Stato attuale</dt>
+                      <dd id="metaStatus">—</dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Termometro di tracciamento -->
+          <section id="tracciamento" class="card tracking-card" aria-labelledby="tracking-heading">
+            <div class="tracking-head">
+              <div>
+                <p class="kicker">Termometro di consegna · Giorni lavorativi</p>
+                <h2 id="tracking-heading" class="tracking-title">Percorso della lettera</h2>
+              </div>
+              <div class="tracking-pct-wrap">
+                <span id="trackingPct" class="tracking-pct">0%</span>
+                <span class="tracking-pct-sub">su 12 gg lavorativi</span>
+              </div>
+            </div>
+
+            <div class="thermo-box">
+              <div class="thermo-h-wrap">
+                <div id="thermoMarker" class="thermo-marker" style="left: 2%">
+                  <div class="thermo-marker-bubble anim-marker-float">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="thermo-tube">
+                  <div id="thermoTargetZone" class="thermo-target-zone anim-highlight-breathe"></div>
+                  <div id="thermoFillH" class="thermo-fill-h" style="transform: scaleX(0.02)">
+                    <div class="thermo-sheen-h anim-thermo-sheen"></div>
+                  </div>
+                  <div id="thermoTick1" class="thermo-tick" style="left: 16.66%"></div>
+                  <div id="thermoTick2" class="thermo-tick highlight" style="left: 33.33%"></div>
+                  <div id="thermoTick3" class="thermo-tick" style="left: 66.66%"></div>
+                </div>
+              </div>
+
+              <div id="thermoLabelsDesktop" class="thermo-labels-desktop"></div>
+              <div id="thermoLabelsMobile" class="thermo-labels-mobile"></div>
+            </div>
+
+            <div class="thermo-legend">
+              <span id="thermoLegendText">—</span>
+              <span id="thermoUpdatedText" class="mono">—</span>
+            </div>
+
+            <div class="timeline-wrap">
+              <div class="thermo-tube-v" aria-hidden="true">
+                <div id="thermoFillV" class="thermo-fill-v" style="transform: scaleY(0.03)">
+                  <div class="thermo-sheen-v anim-thermo-sheen-y"></div>
+                </div>
+              </div>
+              <ol id="timelineList" class="timeline-list"></ol>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>Fatto con amore e una spolverata di IA da Eugenio Liotta.</p>
+        <button id="openCreditsBtn" type="button" class="footer-link">
+          Crediti e approfondimenti
+        </button>
+      </div>
+    </footer>
+
+    <!-- Modal Crediti e approfondimenti -->
+    <div id="creditsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="credits-modal-title">
+      <div id="creditsDialog" class="modal-dialog anim-modal-in">
+        <div class="airmail-stripe" aria-hidden="true"></div>
+        <div class="modal-body">
+          <div class="modal-head">
+            <div>
+              <p class="kicker">Crediti e approfondimenti</p>
+              <h2 id="credits-modal-title" class="modal-title">Come funziona questo sito</h2>
+            </div>
+            <button id="closeCreditsIcon" type="button" class="modal-close" aria-label="Chiudi finestra">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18"></path>
+                <path d="m6 6 12 12"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="modal-content">
+            <section class="modal-section">
+              <h3>Modello di stima e finestre di consegna</h3>
+              <p>
+                I tempi mostrati seguono lo standard della posta ordinaria di
+                Poste Italiane (ex Posta4), contando esclusivamente i giorni
+                lavorativi (sabato e domenica esclusi):
+              </p>
+              <ul class="modal-list">
+                <li>
+                  <strong>Prima finestra (J+4):</strong> 4 giorni lavorativi
+                  dall’imbucamento, obiettivo standard di consegna.
+                </li>
+                <li>
+                  <strong>Seconda finestra (giorni alterni):</strong> fino
+                  all’8° giorno lavorativo per le zone coperte con recapito a
+                  giorni alterni.
+                </li>
+                <li>
+                  <strong>Finestra estesa (settimane alterne):</strong> fino al
+                  12° giorno lavorativo per tratte extraurbane o aree a
+                  tolleranza massima.
+                </li>
+              </ul>
+              <p style="font-size: 12px; color: #64748b;">
+                Si tratta di una simulazione indicativa: non interroga sistemi di
+                tracciamento ufficiali e i tempi reali possono variare in base
+                alla zona e ai giorni festivi.
+              </p>
+            </section>
+
+            <section class="modal-section">
+              <h3>Link condivisibile e privacy</h3>
+              <p>
+                Questo è un unico file HTML completamente statico: non utilizza
+                database, account, cookie di profilazione né server esterni. La
+                data di imbucamento viene codificata direttamente nel parametro
+                <span class="modal-code">?t=timestamp</span> dell’indirizzo URL.
+                Chiunque apra il link visualizzerà lo stato ricalcolato al
+                momento della visita.
+              </p>
+            </section>
+
+            <section class="modal-section">
+              <p class="modal-credit-line">
+                Fatto con amore e una spolverata di IA da Eugenio Liotta.
+              </p>
+            </section>
+          </div>
+
+          <div class="modal-footer">
+            <button id="closeCreditsBtn" type="button" class="btn btn-primary btn-sm">
+              Chiudi
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+
+        // Icone SVG inline (nessuna dipendenza esterna)
+        var ICONS = {
+          package: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 4.27 9 5.15"></path><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>',
+          cog: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path></svg>',
+          mail: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>',
+          mailLg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>',
+          truck: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"></path><path d="M15 18H9"></path><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"></path><circle cx="17" cy="18" r="2"></circle><circle cx="7" cy="18" r="2"></circle></svg>',
+          pin: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>',
+          check: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>',
+          clock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>',
+          copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
+          share: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>'
+        };
+
+        var state = {
+          timestamp: null,
+          justDispatched: false,
+          animTimer: null,
+          tickTimer: null,
+          copyResetTimer: null,
+          compactOpen: false
+        };
+
+        var el = {
+          brandLink: document.getElementById('brandLink'),
+          headerJumpBtn: document.getElementById('headerJumpBtn'),
+          headerMeta: document.getElementById('headerMeta'),
+          animationView: document.getElementById('animationView'),
+          animEnvelope: document.getElementById('animEnvelope'),
+          animPostbox: document.getElementById('animPostbox'),
+          animSlotFlap: document.getElementById('animSlotFlap'),
+          animInkRing: document.getElementById('animInkRing'),
+          animStamp: document.getElementById('animStamp'),
+          animStampDate: document.getElementById('animStampDate'),
+          heroComposer: document.getElementById('heroComposer'),
+          btnHeroNow: document.getElementById('btnHeroNow'),
+          heroDateForm: document.getElementById('heroDateForm'),
+          heroDatetime: document.getElementById('heroDatetime'),
+          heroError: document.getElementById('heroError'),
+          trackingView: document.getElementById('trackingView'),
+          compactToggle: document.getElementById('compactToggle'),
+          compactChevron: document.getElementById('compactChevron'),
+          compactPanel: document.getElementById('compactPanel'),
+          compactDateForm: document.getElementById('compactDateForm'),
+          compactDatetime: document.getElementById('compactDatetime'),
+          btnCompactNow: document.getElementById('btnCompactNow'),
+          compactError: document.getElementById('compactError'),
+          forecastReveal1: document.getElementById('forecastReveal1'),
+          forecastReveal2: document.getElementById('forecastReveal2'),
+          forecastReveal3: document.getElementById('forecastReveal3'),
+          forecastReveal4: document.getElementById('forecastReveal4'),
+          forecastKicker: document.getElementById('forecastKicker'),
+          forecastHeading: document.getElementById('forecast-heading'),
+          forecastDesc: document.getElementById('forecastDesc'),
+          windowRangeText: document.getElementById('windowRangeText'),
+          windowBand: document.getElementById('windowBand'),
+          windowFill: document.getElementById('windowFill'),
+          windowTickJ4: document.getElementById('windowTickJ4'),
+          axisDispatch: document.getElementById('axisDispatch'),
+          axisProbable: document.getElementById('axisProbable'),
+          axisWindowEnd: document.getElementById('axisWindowEnd'),
+          axisTolerance: document.getElementById('axisTolerance'),
+          windowNote: document.getElementById('windowNote'),
+          btnFollowTracking: document.getElementById('btnFollowTracking'),
+          btnShareMain: document.getElementById('btnShareMain'),
+          shareMainIcon: document.getElementById('shareMainIcon'),
+          shareMainLabel: document.getElementById('shareMainLabel'),
+          shareUrlInput: document.getElementById('shareUrlInput'),
+          btnCopyInline: document.getElementById('btnCopyInline'),
+          copyInlineIcon: document.getElementById('copyInlineIcon'),
+          copyInlineLabel: document.getElementById('copyInlineLabel'),
+          metaDispatch: document.getElementById('metaDispatch'),
+          metaProgress: document.getElementById('metaProgress'),
+          metaElapsed: document.getElementById('metaElapsed'),
+          metaStatus: document.getElementById('metaStatus'),
+          trackingPct: document.getElementById('trackingPct'),
+          thermoMarker: document.getElementById('thermoMarker'),
+          thermoTargetZone: document.getElementById('thermoTargetZone'),
+          thermoFillH: document.getElementById('thermoFillH'),
+          thermoTick2: document.getElementById('thermoTick2'),
+          thermoLabelsDesktop: document.getElementById('thermoLabelsDesktop'),
+          thermoLabelsMobile: document.getElementById('thermoLabelsMobile'),
+          thermoLegendText: document.getElementById('thermoLegendText'),
+          thermoUpdatedText: document.getElementById('thermoUpdatedText'),
+          thermoFillV: document.getElementById('thermoFillV'),
+          timelineList: document.getElementById('timelineList'),
+          openCreditsBtn: document.getElementById('openCreditsBtn'),
+          creditsModal: document.getElementById('creditsModal'),
+          creditsDialog: document.getElementById('creditsDialog'),
+          closeCreditsIcon: document.getElementById('closeCreditsIcon'),
+          closeCreditsBtn: document.getElementById('closeCreditsBtn')
+        };
+
+        var canNativeShare =
+          typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+
+        // Utility date (logica giorni lavorativi escludendo Sabato e Domenica)
+        function addBusinessDays(startDate, days) {
+          var current = new Date(startDate.getTime());
+          var added = 0;
+          while (added < days) {
+            current.setDate(current.getDate() + 1);
+            if (current.getDay() !== 0 && current.getDay() !== 6) {
+              added++;
+            }
+          }
+          return current;
+        }
+
+        function endOfLocalDay(date) {
+          var d = new Date(date.getTime());
+          d.setHours(23, 59, 59, 999);
+          return d;
+        }
+
+        function isSameLocalDay(a, b) {
+          return (
+            a.getFullYear() === b.getFullYear() &&
+            a.getMonth() === b.getMonth() &&
+            a.getDate() === b.getDate()
+          );
+        }
+
+        function countBusinessDaysBetween(from, to) {
+          var start = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+          var end = new Date(to.getFullYear(), to.getMonth(), to.getDate());
+          if (start.getTime() === end.getTime()) return 0;
+          var direction = end > start ? 1 : -1;
+          var cursor = new Date(start.getTime());
+          var count = 0;
+          while (cursor.getTime() !== end.getTime()) {
+            cursor.setDate(cursor.getDate() + direction);
+            var day = cursor.getDay();
+            if (day !== 0 && day !== 6) count += direction;
+          }
+          return count;
+        }
+
+        function formatDateTime(date) {
+          return date.toLocaleString('it-IT', {
+            weekday: 'short',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        }
+
+        function formatDateLong(date) {
+          var s = date.toLocaleDateString('it-IT', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long'
+          });
+          return s.charAt(0).toUpperCase() + s.slice(1);
+        }
+
+        function formatDateShort(date) {
+          return date.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+        }
+
+        function formatDayMonth(date) {
+          return date.toLocaleDateString('it-IT', {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short'
+          });
+        }
+
+        function toDatetimeLocalValue(date) {
+          var local = new Date(date.getTime());
+          local.setMinutes(local.getMinutes() - local.getTimezoneOffset());
+          return local.toISOString().slice(0, 16);
+        }
+
+        function readTimestampFromUrl() {
+          var params = new URLSearchParams(window.location.search);
+          var raw = params.get('t');
+          if (!raw || !/^-?\d+$/.test(raw.trim())) return null;
+          var parsed = parseInt(raw.trim(), 10);
+          if (!isFinite(parsed) || parsed <= 0) return null;
+          var check = new Date(parsed);
+          return isNaN(check.getTime()) ? null : parsed;
+        }
+
+        function buildShareUrl(ts) {
+          var base = window.location.protocol + '//' + window.location.host + window.location.pathname;
+          return base + '?t=' + ts;
+        }
+
+        function syncUrl(ts) {
+          try {
+            var nextUrl = ts ? buildShareUrl(ts) : window.location.pathname;
+            window.history.replaceState({}, '', nextUrl);
+          } catch (e) {
+            // Ignora eventuali restrizioni sandbox
+          }
+        }
+
+        function copyTextSafely(text) {
+          var copied = false;
+          try {
+            var textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.top = '-9999px';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            textarea.setSelectionRange(0, text.length);
+            copied = document.execCommand('copy');
+            document.body.removeChild(textarea);
+          } catch (err) {
+            copied = false;
+          }
+
+          if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(text).then(
+              function () { return true; },
+              function () { return false; }
+            );
+          }
+          return Promise.resolve(copied);
+        }
+
+        function computeSchedule(ts, now) {
+          var dispatchDate = new Date(ts);
+          var cmpDate = addBusinessDays(dispatchDate, 2);
+          var j4Date = addBusinessDays(dispatchDate, 4);
+          var alternatiDate = addBusinessDays(dispatchDate, 8);
+          var toleranceDate = addBusinessDays(dispatchDate, 12);
+
+          var j4End = endOfLocalDay(j4Date);
+          var alternatiEnd = endOfLocalDay(alternatiDate);
+          var toleranceEnd = endOfLocalDay(toleranceDate);
+
+          var isJ4Today = isSameLocalDay(now, j4Date);
+          var isJ4Passed = now.getTime() > j4End.getTime();
+          var isAlternatiPassed = now.getTime() > alternatiEnd.getTime();
+          var isTolerancePassed = now.getTime() > toleranceEnd.getTime();
+
+          var total = toleranceDate.getTime() - dispatchDate.getTime();
+          var elapsed = now.getTime() - dispatchDate.getTime();
+          var progressPct =
+            total > 0 ? Math.min(100, Math.max(0, Math.round((elapsed / total) * 100))) : 0;
+
+          var windowProgressPct =
+            total > 0 ? Math.min(100, Math.max(0, (elapsed / total) * 100)) : 0;
+
+          var daysUntilJ4 = countBusinessDaysBetween(now, j4Date);
+          var daysElapsed = Math.max(0, countBusinessDaysBetween(dispatchDate, now));
+
+          var raw = [
+            {
+              id: 0,
+              shortLabel: 'Invio',
+              title: '1. Imbucamento e accettazione',
+              description: 'Lettera inserita nella cassetta postale in attesa dello svuotamento.',
+              modelNote: '',
+              date: dispatchDate,
+              timePrefix: 'Data invio',
+              offset: 0
+            },
+            {
+              id: 1,
+              shortLabel: 'Smist.',
+              title: '2. Smistamento',
+              description: 'Lavorazione presso il centro di smistamento per l’avvio alla zona di destinazione.',
+              modelNote: '',
+              date: cmpDate,
+              timePrefix: 'Stima',
+              offset: 2
+            },
+            {
+              id: 2,
+              shortLabel: '1ª fin.',
+              title: '3. Prima finestra di consegna',
+              description: 'La data più probabile di arrivo nella cassetta del destinatario.',
+              modelNote: 'Riferimento J+4 (4 giorni lavorativi dall’invio)',
+              date: j4Date,
+              timePrefix: 'Arrivo stimato',
+              offset: 4
+            },
+            {
+              id: 3,
+              shortLabel: '2ª fin.',
+              title: '4. Seconda finestra di consegna',
+              description: 'Periodo di recapito successivo per le zone coperte con cadenza alternata.',
+              modelNote: 'Modello a giorni alterni (fino all’8° giorno lavorativo)',
+              date: alternatiDate,
+              timePrefix: 'Fino al',
+              offset: 8
+            },
+            {
+              id: 4,
+              shortLabel: 'Estesa',
+              title: '5. Finestra di consegna estesa',
+              description: 'Periodo massimo stimato per tratte extraurbane o consegne a cadenza più ampia.',
+              modelNote: 'Modello a settimane alterne (fino al 12° giorno lavorativo)',
+              date: toleranceDate,
+              timePrefix: 'Entro il',
+              offset: 12
+            }
+          ];
+
+          var steps = raw.map(function (item) {
+            var pos = Math.round((item.offset / 12) * 100);
+            var status = 'pending';
+            var statusLabel = 'In attesa';
+            var isMostProbable = false;
+            var isDimmed = true;
+
+            if (item.id === 0) {
+              var done0 = now.getTime() >= cmpDate.getTime();
+              var active0 = now.getTime() >= dispatchDate.getTime() && !done0;
+              status = done0 ? 'completed' : active0 ? 'active' : 'pending';
+              statusLabel = done0 ? 'Completato' : active0 ? 'In corso' : 'Programmato';
+              isDimmed = done0 || !active0;
+            } else if (item.id === 1) {
+              var done1 = now.getTime() >= j4Date.getTime();
+              var active1 = now.getTime() >= cmpDate.getTime() && !done1;
+              status = done1 ? 'completed' : active1 ? 'active' : 'pending';
+              statusLabel = done1 ? 'Completato' : active1 ? 'In corso' : 'In attesa';
+              isDimmed = done1 || !active1;
+            } else if (item.id === 2) {
+              // Resta in evidenza finché la data non viene superata; poi diventa grigia come le altre
+              if (!isJ4Passed) {
+                status = 'probable';
+                isMostProbable = true;
+                isDimmed = false;
+                statusLabel = isJ4Today
+                  ? 'Oggi · Potrebbe arrivare!'
+                  : now.getTime() >= j4Date.getTime()
+                    ? 'Più probabile · Arrivo imminente'
+                    : 'Più probabile';
+              } else {
+                status = 'passed';
+                isDimmed = true;
+                statusLabel = 'Data superata';
+              }
+            } else if (item.id === 3) {
+              if (isJ4Passed && !isAlternatiPassed) {
+                status = 'active';
+                isDimmed = false;
+                statusLabel = 'Finestra attuale';
+              } else if (isAlternatiPassed) {
+                status = 'passed';
+                isDimmed = true;
+                statusLabel = 'Superata';
+              }
+            } else if (item.id === 4) {
+              if (isAlternatiPassed && !isTolerancePassed) {
+                status = 'warning';
+                isDimmed = false;
+                statusLabel = 'Tolleranza attiva';
+              } else if (isTolerancePassed) {
+                status = 'completed';
+                isDimmed = false;
+                statusLabel = 'Finestra conclusa';
+              }
+            }
+
+            return {
+              id: item.id,
+              shortLabel: item.shortLabel,
+              title: item.title,
+              description: item.description,
+              modelNote: item.modelNote,
+              date: item.date,
+              timePrefix: item.timePrefix,
+              positionPct: pos,
+              status: status,
+              statusLabel: statusLabel,
+              isMostProbable: isMostProbable,
+              isDimmed: isDimmed
+            };
+          });
+
+          var headlineStatus = '';
+          var subStatus = '';
+
+          if (now.getTime() < dispatchDate.getTime()) {
+            headlineStatus = 'Invio programmato';
+            subStatus = 'Partenza prevista per ' + formatDateTime(dispatchDate) + '.';
+          } else if (!isJ4Passed) {
+            if (isJ4Today) {
+              headlineStatus = 'Potrebbe arrivare oggi';
+              subStatus = 'È il giorno più probabile (' + formatDateLong(j4Date) + ').';
+            } else if (daysUntilJ4 === 1) {
+              headlineStatus = 'Arrivo previsto domani';
+              subStatus = 'Manca 1 giorno lavorativo alla prima finestra di consegna.';
+            } else {
+              headlineStatus = 'In transito verso il ' + formatDateShort(j4Date);
+              subStatus = 'Mancano ' + daysUntilJ4 + ' giorni lavorativi alla prima finestra di consegna.';
+            }
+          } else if (!isAlternatiPassed) {
+            headlineStatus = 'Seconda finestra di consegna';
+            subStatus = 'La prima finestra è superata: il recapito resta atteso fino al ' + formatDateLong(alternatiDate) + '.';
+          } else if (!isTolerancePassed) {
+            headlineStatus = 'Finestra di consegna estesa';
+            subStatus = 'Consegna ancora possibile entro il ' + formatDateLong(toleranceDate) + '.';
+          } else {
+            headlineStatus = 'Consegna presunta completata';
+            subStatus = 'L’ultima finestra di consegna si è conclusa il ' + formatDateLong(toleranceDate) + '.';
+          }
+
+          return {
+            ts: ts,
+            dispatchDate: dispatchDate,
+            now: now,
+            probableDate: j4Date,
+            windowStartDate: j4Date,
+            windowEndDate: alternatiDate,
+            toleranceEndDate: toleranceDate,
+            isJ4Passed: isJ4Passed,
+            isJ4Today: isJ4Today,
+            isAlternatiPassed: isAlternatiPassed,
+            isTolerancePassed: isTolerancePassed,
+            progressPct: progressPct,
+            windowProgressPct: windowProgressPct,
+            daysUntilJ4: daysUntilJ4,
+            daysElapsed: daysElapsed,
+            headlineStatus: headlineStatus,
+            subStatus: subStatus,
+            steps: steps
+          };
+        }
+
+        function resetCopyButtons() {
+          el.shareMainIcon.innerHTML = canNativeShare ? ICONS.share : ICONS.copy;
+          el.shareMainLabel.textContent = canNativeShare ? 'Condividi link' : 'Copia link';
+          el.btnShareMain.classList.remove('btn-copied');
+
+          el.copyInlineIcon.innerHTML = ICONS.copy;
+          el.copyInlineLabel.textContent = 'Copia';
+        }
+
+        function showCopiedState() {
+          el.shareMainIcon.innerHTML = ICONS.check;
+          el.shareMainLabel.textContent = 'Link copiato';
+          el.btnShareMain.classList.add('btn-copied');
+
+          el.copyInlineIcon.innerHTML = ICONS.check;
+          el.copyInlineLabel.textContent = 'Copiato';
+
+          if (state.copyResetTimer) window.clearTimeout(state.copyResetTimer);
+          state.copyResetTimer = window.setTimeout(resetCopyButtons, 2400);
+        }
+
+        function replayRevealAnimations() {
+          var targets = [
+            [el.forecastReveal1, 'anim-reveal-1'],
+            [el.forecastReveal2, 'anim-reveal-2'],
+            [el.forecastReveal3, 'anim-reveal-3'],
+            [el.forecastReveal4, 'anim-reveal-4']
+          ];
+          targets.forEach(function (pair) {
+            pair[0].classList.remove(pair[1]);
+            void pair[0].offsetWidth;
+            pair[0].classList.add(pair[1]);
+          });
+        }
+
+        function replayDispatchAnimation(ts) {
+          var animNodes = [
+            [el.animEnvelope, 'anim-envelope-drop'],
+            [el.animPostbox, 'anim-postbox-recoil'],
+            [el.animSlotFlap, 'anim-slot-flap'],
+            [el.animInkRing, 'anim-ink-ring'],
+            [el.animStamp, 'anim-stamp-slam']
+          ];
+          el.animStampDate.textContent = formatDateShort(new Date(ts));
+          animNodes.forEach(function (pair) {
+            pair[0].classList.remove(pair[1]);
+            void pair[0].offsetWidth;
+            pair[0].classList.add(pair[1]);
+          });
+        }
+
+        function getStepIconSvg(step) {
+          if (step.status === 'completed' && !step.isMostProbable) return ICONS.check;
+          if (step.status === 'passed') return ICONS.clock;
+          if (step.id === 0) return ICONS.package;
+          if (step.id === 1) return ICONS.cog;
+          if (step.id === 2) return step.isMostProbable ? ICONS.mailLg : ICONS.mail;
+          if (step.id === 3) return ICONS.truck;
+          return ICONS.pin;
+        }
+
+        function renderTracking(animateBars) {
+          if (state.timestamp === null) return;
+          var s = computeSchedule(state.timestamp, new Date());
+
+          el.heroComposer.classList.add('hidden');
+          el.animationView.classList.add('hidden');
+          el.trackingView.classList.remove('hidden');
+          el.headerJumpBtn.classList.remove('hidden');
+          el.headerMeta.classList.add('hidden');
+          el.brandLink.setAttribute('href', '?t=' + s.ts);
+          el.compactDatetime.value = toDatetimeLocalValue(s.dispatchDate);
+
+          // Previsione principale
+          el.forecastKicker.textContent =
+            (state.justDispatched ? 'Lettera registrata · Previsione calcolata' : 'Previsione di consegna') +
+            ' · Imbucata ' +
+            formatDateShort(s.dispatchDate);
+
+          el.forecastHeading.classList.toggle('is-passed', s.isJ4Passed);
+          if (s.isJ4Passed) {
+            el.forecastHeading.textContent = s.isTolerancePassed
+              ? 'Finestra conclusa'
+              : 'Entro il ' +
+                formatDateLong(s.isAlternatiPassed ? s.toleranceEndDate : s.windowEndDate);
+          } else {
+            el.forecastHeading.textContent = formatDateLong(s.probableDate);
+          }
+
+          el.forecastDesc.textContent = '';
+          if (s.isJ4Passed) {
+            el.forecastDesc.appendChild(document.createTextNode('La data più probabile '));
+            var strike = document.createElement('span');
+            strike.className = 'strike';
+            strike.textContent = formatDayMonth(s.probableDate);
+            el.forecastDesc.appendChild(strike);
+            el.forecastDesc.appendChild(document.createTextNode(' è stata superata. ' + s.subStatus));
+          } else {
+            var strong = document.createElement('strong');
+            strong.textContent = 'Data più probabile di arrivo.';
+            el.forecastDesc.appendChild(strong);
+            el.forecastDesc.appendChild(document.createTextNode(' ' + s.subStatus));
+          }
+
+          // Finestra di date probabili
+          el.windowRangeText.textContent =
+            formatDayMonth(s.windowStartDate) + ' — ' + formatDayMonth(s.windowEndDate);
+          el.windowBand.classList.toggle('is-passed', s.isJ4Passed);
+          el.windowTickJ4.classList.toggle('is-passed', s.isJ4Passed);
+
+          el.axisDispatch.textContent = formatDateShort(s.dispatchDate);
+          el.axisProbable.textContent = 'Stima · ' + formatDateShort(s.windowStartDate);
+          el.axisProbable.style.color = s.isJ4Passed ? '#94a3b8' : '#16325c';
+          el.axisProbable.style.fontWeight = s.isJ4Passed ? '400' : '600';
+          el.axisWindowEnd.textContent = formatDateShort(s.windowEndDate);
+          el.axisTolerance.textContent = formatDateShort(s.toleranceEndDate);
+
+          el.windowNote.textContent =
+            'La prima finestra di consegna è prevista per il ' +
+            formatDateShort(s.windowStartDate) +
+            '; in alcune zone il recapito può arrivare fino al ' +
+            formatDateShort(s.windowEndDate) +
+            ' o, nei casi più lenti, entro il ' +
+            formatDateShort(s.toleranceEndDate) +
+            '.';
+
+          // Share panel e metriche
+          var shareUrl = buildShareUrl(s.ts);
+          el.shareUrlInput.value = shareUrl;
+          el.metaDispatch.textContent = formatDateTime(s.dispatchDate);
+          el.metaProgress.textContent = s.progressPct + '%';
+          el.metaElapsed.textContent = s.daysElapsed + ' trascorsi';
+          el.metaStatus.textContent = s.headlineStatus;
+
+          // Termometro header & colori
+          el.trackingPct.textContent = s.progressPct + '%';
+          el.thermoTargetZone.classList.toggle('hidden', s.isJ4Passed);
+          el.thermoTick2.classList.toggle('highlight', !s.isJ4Passed);
+
+          var gradH = s.isJ4Passed
+            ? 'linear-gradient(90deg, #475569 0%, #16325c 75%, #b45309 100%)'
+            : 'linear-gradient(90deg, #16325c 0%, #224d8c 60%, #eab308 100%)';
+          var gradV = s.isJ4Passed
+            ? 'linear-gradient(180deg, #64748b 0%, #16325c 70%, #b45309 100%)'
+            : 'linear-gradient(180deg, #16325c 0%, #224d8c 65%, #eab308 100%)';
+          el.thermoFillH.style.background = gradH;
+          el.thermoFillV.style.background = gradV;
+
+          var targetScaleH = Math.max(0.02, s.progressPct / 100);
+          var targetScaleV = Math.max(0.03, s.progressPct / 100);
+          var targetWinScale = Math.max(0.015, s.windowProgressPct / 100);
+          var markerLeft = Math.min(98, Math.max(2, s.progressPct));
+
+          if (animateBars) {
+            el.windowFill.style.transform = 'scaleX(0.015)';
+            el.thermoFillH.style.transform = 'scaleX(0.02)';
+            el.thermoFillV.style.transform = 'scaleY(0.03)';
+            el.thermoMarker.style.left = '2%';
+            window.requestAnimationFrame(function () {
+              window.requestAnimationFrame(function () {
+                el.windowFill.style.transform = 'scaleX(' + targetWinScale + ')';
+                el.thermoFillH.style.transform = 'scaleX(' + targetScaleH + ')';
+                el.thermoFillV.style.transform = 'scaleY(' + targetScaleV + ')';
+                el.thermoMarker.style.left = markerLeft + '%';
+              });
+            });
+          } else {
+            el.windowFill.style.transform = 'scaleX(' + targetWinScale + ')';
+            el.thermoFillH.style.transform = 'scaleX(' + targetScaleH + ')';
+            el.thermoFillV.style.transform = 'scaleY(' + targetScaleV + ')';
+            el.thermoMarker.style.left = markerLeft + '%';
+          }
+
+          // Etichette orizzontali desktop
+          el.thermoLabelsDesktop.innerHTML = '';
+          s.steps.forEach(function (step) {
+            var wrap = document.createElement('div');
+            wrap.className = 'thermo-label';
+            if (step.id === 0) {
+              wrap.style.left = '0';
+              wrap.style.textAlign = 'left';
+            } else if (step.id === 4) {
+              wrap.style.right = '0';
+              wrap.style.textAlign = 'right';
+            } else {
+              wrap.style.left = step.positionPct + '%';
+              wrap.style.transform = 'translateX(-50%)';
+              wrap.style.textAlign = 'center';
+            }
+
+            var name = document.createElement('p');
+            name.className = 'thermo-label-name';
+            if (step.isMostProbable) name.classList.add('is-highlight');
+            else if (step.isDimmed) name.classList.add('is-dimmed');
+            name.textContent = step.shortLabel;
+
+            var dt = document.createElement('p');
+            dt.className = 'thermo-label-date';
+            if (step.isMostProbable) dt.classList.add('is-highlight');
+            dt.textContent = formatDateShort(step.date);
+
+            wrap.appendChild(name);
+            wrap.appendChild(dt);
+            el.thermoLabelsDesktop.appendChild(wrap);
+          });
+
+          // Etichette orizzontali mobile
+          el.thermoLabelsMobile.innerHTML = '';
+          var mStart = document.createElement('span');
+          mStart.textContent = formatDateShort(s.dispatchDate);
+          var mMid = document.createElement('span');
+          mMid.textContent = '1ª fin. · ' + formatDateShort(s.probableDate);
+          mMid.style.color = s.isJ4Passed ? '#94a3b8' : '#16325c';
+          mMid.style.fontWeight = s.isJ4Passed ? '400' : '600';
+          var mEnd = document.createElement('span');
+          mEnd.textContent = formatDateShort(s.toleranceEndDate);
+          el.thermoLabelsMobile.appendChild(mStart);
+          el.thermoLabelsMobile.appendChild(mMid);
+          el.thermoLabelsMobile.appendChild(mEnd);
+
+          el.thermoLegendText.textContent = s.isJ4Passed
+            ? 'La prima finestra di consegna è superata ed è mostrata in grigio come le altre tappe concluse.'
+            : 'La prima finestra di consegna resta evidenziata finché la data non viene superata.';
+          el.thermoUpdatedText.textContent =
+            'Aggiornato alle ' +
+            s.now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+
+          // Timeline verticale
+          el.timelineList.innerHTML = '';
+          s.steps.forEach(function (step, index) {
+            var li = document.createElement('li');
+            li.className = 'timeline-item';
+            if (animateBars) {
+              li.style.animation =
+                'revealUp 0.48s cubic-bezier(0.16, 1, 0.3, 1) ' + (index * 0.06) + 's both';
+            }
+
+            var marker = document.createElement('div');
+            var markerSize = step.isMostProbable
+              ? 'size-lg'
+              : (step.status === 'active' || step.status === 'warning' || (step.status === 'completed' && !step.isDimmed))
+                ? 'size-md'
+                : 'size-sm';
+            var markerTone = step.isMostProbable
+              ? 'is-probable'
+              : step.status === 'active'
+                ? 'is-active'
+                : step.status === 'warning'
+                  ? 'is-warning'
+                  : step.status === 'completed' && !step.isDimmed
+                    ? 'is-completed'
+                    : 'is-gray';
+            marker.className = 'step-marker ' + markerSize + ' ' + markerTone;
+            marker.innerHTML = getStepIconSvg(step);
+
+            var card = document.createElement('article');
+            var cardTone = step.isMostProbable
+              ? 'is-probable'
+              : step.status === 'active'
+                ? 'is-active'
+                : step.status === 'warning'
+                  ? 'is-warning'
+                  : step.status === 'completed' && !step.isDimmed
+                    ? 'is-completed'
+                    : '';
+            card.className = 'step-card ' + cardTone;
+
+            var head = document.createElement('div');
+            head.className = 'step-head';
+            var title = document.createElement('h3');
+            title.className = 'step-title';
+            title.textContent = step.title;
+            var status = document.createElement('span');
+            status.className = 'step-status';
+            status.textContent = step.statusLabel;
+            head.appendChild(title);
+            head.appendChild(status);
+
+            var time = document.createElement('p');
+            time.className = 'step-time';
+            time.textContent = step.timePrefix + ': ' + formatDateTime(step.date);
+            if (step.id === 2 && !s.isJ4Passed) {
+              time.appendChild(document.createTextNode(' · '));
+              var cd = document.createElement('span');
+              cd.className = 'step-countdown';
+              cd.textContent = s.isJ4Today
+                ? 'Oggi'
+                : s.daysUntilJ4 === 1
+                  ? 'Tra 1 giorno lavorativo'
+                  : s.daysUntilJ4 > 1
+                    ? 'Tra ' + s.daysUntilJ4 + ' giorni lavorativi'
+                    : 'In consegna';
+              time.appendChild(cd);
+            }
+
+            var desc = document.createElement('p');
+            desc.className = 'step-desc';
+            desc.textContent = step.description;
+
+            card.appendChild(head);
+            card.appendChild(time);
+            card.appendChild(desc);
+
+            if (step.modelNote) {
+              var note = document.createElement('p');
+              note.className = 'step-model-note';
+              note.textContent = step.isMostProbable
+                ? step.modelNote +
+                  ' · Se questa data dovesse passare senza consegna, la tappa diventerà grigia e si evidenzierà la finestra successiva.'
+                : step.modelNote;
+              card.appendChild(note);
+            }
+
+            li.appendChild(marker);
+            li.appendChild(card);
+            el.timelineList.appendChild(li);
+          });
+        }
+
+        function showHeroView() {
+          if (state.animTimer) {
+            window.clearTimeout(state.animTimer);
+            state.animTimer = null;
+          }
+          if (state.tickTimer) {
+            window.clearInterval(state.tickTimer);
+            state.tickTimer = null;
+          }
+          state.timestamp = null;
+          state.justDispatched = false;
+          state.compactOpen = false;
+          el.compactPanel.classList.add('hidden');
+          el.compactToggle.setAttribute('aria-expanded', 'false');
+          el.compactChevron.style.transform = '';
+          el.animationView.classList.add('hidden');
+          el.trackingView.classList.add('hidden');
+          el.heroComposer.classList.remove('hidden');
+          el.headerJumpBtn.classList.add('hidden');
+          el.headerMeta.classList.remove('hidden');
+          el.brandLink.setAttribute('href', window.location.pathname);
+          el.heroDatetime.value = toDatetimeLocalValue(new Date());
+          syncUrl(null);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startLiveTimer() {
+          if (state.tickTimer) window.clearInterval(state.tickTimer);
+          state.tickTimer = window.setInterval(function () {
+            if (state.timestamp !== null && el.animationView.classList.contains('hidden')) {
+              renderTracking(false);
+            }
+          }, 30000);
+        }
+
+        function dispatchLetter(ts) {
+          if (state.animTimer) window.clearTimeout(state.animTimer);
+          syncUrl(ts);
+          state.timestamp = ts;
+          state.justDispatched = true;
+          state.compactOpen = false;
+          el.compactPanel.classList.add('hidden');
+          el.compactToggle.setAttribute('aria-expanded', 'false');
+          el.compactChevron.style.transform = '';
+          el.heroComposer.classList.add('hidden');
+          el.trackingView.classList.add('hidden');
+          el.animationView.classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+
+          replayDispatchAnimation(ts);
+
+          var prefersReduced =
+            window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          state.animTimer = window.setTimeout(function () {
+            state.animTimer = null;
+            renderTracking(true);
+            replayRevealAnimations();
+            startLiveTimer();
+          }, prefersReduced ? 450 : 1550);
+        }
+
+        function handleCustomDate(inputEl, errorEl) {
+          var value = inputEl.value;
+          if (!value) {
+            errorEl.textContent = 'Seleziona una data e un orario validi.';
+            errorEl.classList.remove('hidden');
+            return;
+          }
+          var ts = new Date(value).getTime();
+          if (isNaN(ts)) {
+            errorEl.textContent = 'La data inserita non è valida.';
+            errorEl.classList.remove('hidden');
+            return;
+          }
+          errorEl.classList.add('hidden');
+          dispatchLetter(ts);
+        }
+
+        function openCredits() {
+          el.creditsModal.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+          el.closeCreditsIcon.focus();
+        }
+
+        function closeCredits() {
+          el.creditsModal.classList.add('hidden');
+          document.body.style.overflow = '';
+          el.openCreditsBtn.focus();
+        }
+
+        // Eventi UI
+        el.brandLink.addEventListener('click', function (e) {
+          e.preventDefault();
+          showHeroView();
+        });
+
+        el.headerJumpBtn.addEventListener('click', function () {
+          var target = document.getElementById('tracciamento');
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        el.btnHeroNow.addEventListener('click', function () {
+          el.heroError.classList.add('hidden');
+          dispatchLetter(Date.now());
+        });
+
+        el.heroDateForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          handleCustomDate(el.heroDatetime, el.heroError);
+        });
+
+        el.heroDatetime.addEventListener('input', function () {
+          el.heroError.classList.add('hidden');
+        });
+
+        el.compactToggle.addEventListener('click', function () {
+          state.compactOpen = !state.compactOpen;
+          el.compactPanel.classList.toggle('hidden', !state.compactOpen);
+          el.compactToggle.setAttribute('aria-expanded', state.compactOpen ? 'true' : 'false');
+          el.compactChevron.style.transform = state.compactOpen ? 'rotate(180deg)' : '';
+          if (state.compactOpen && state.timestamp !== null) {
+            el.compactDatetime.value = toDatetimeLocalValue(new Date(state.timestamp));
+          }
+        });
+
+        el.btnCompactNow.addEventListener('click', function () {
+          el.compactError.classList.add('hidden');
+          dispatchLetter(Date.now());
+        });
+
+        el.compactDateForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          handleCustomDate(el.compactDatetime, el.compactError);
+        });
+
+        el.compactDatetime.addEventListener('input', function () {
+          el.compactError.classList.add('hidden');
+        });
+
+        el.btnFollowTracking.addEventListener('click', function () {
+          var target = document.getElementById('tracciamento');
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        el.shareUrlInput.addEventListener('focus', function () {
+          el.shareUrlInput.select();
+        });
+
+        el.btnCopyInline.addEventListener('click', function () {
+          copyTextSafely(el.shareUrlInput.value).then(function (ok) {
+            if (ok) showCopiedState();
+          });
+        });
+
+        el.btnShareMain.addEventListener('click', function () {
+          var url = el.shareUrlInput.value;
+          if (canNativeShare && state.timestamp !== null) {
+            var s = computeSchedule(state.timestamp, new Date());
+            navigator
+              .share({
+                title: 'Tracciamento Posta Ordinaria',
+                text:
+                  'Lettera imbucata il ' +
+                  formatDateShort(s.dispatchDate) +
+                  '. Data più probabile di arrivo: ' +
+                  formatDateLong(s.probableDate) +
+                  '.',
+                url: url
+              })
+              .catch(function () {
+                copyTextSafely(url).then(function (ok) {
+                  if (ok) showCopiedState();
+                });
+              });
+          } else {
+            copyTextSafely(url).then(function (ok) {
+              if (ok) showCopiedState();
+            });
+          }
+        });
+
+        el.openCreditsBtn.addEventListener('click', openCredits);
+        el.closeCreditsIcon.addEventListener('click', closeCredits);
+        el.closeCreditsBtn.addEventListener('click', closeCredits);
+        el.creditsModal.addEventListener('click', function (e) {
+          if (e.target === el.creditsModal) closeCredits();
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !el.creditsModal.classList.contains('hidden')) {
+            closeCredits();
+          }
+        });
+
+        window.addEventListener('popstate', function () {
+          var urlTs = readTimestampFromUrl();
+          if (urlTs !== null) {
+            state.timestamp = urlTs;
+            state.justDispatched = false;
+            renderTracking(true);
+            startLiveTimer();
+          } else {
+            showHeroView();
+          }
+        });
+
+        // Inizializzazione
+        resetCopyButtons();
+        el.heroDatetime.value = toDatetimeLocalValue(new Date());
+
+        var initialTs = readTimestampFromUrl();
+        if (initialTs !== null) {
+          state.timestamp = initialTs;
+          state.justDispatched = false;
+          renderTracking(true);
+          startLiveTimer();
+        } else {
+          el.heroComposer.classList.remove('hidden');
+          el.trackingView.classList.add('hidden');
+        }
+      })();
+    </script>
+  </body>
+</html>
